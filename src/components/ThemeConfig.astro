@@ -1,6 +1,10 @@
-<script is:inline>
+---
+const { base = import.meta.env.BASE_URL } = Astro.props as { base?: string };
+---
+<script is:inline define:vars={{ base }}>
   (() => {
     const root = document.documentElement;
+    root.dataset.base = base;
     let storedTheme = null;
     try {
       storedTheme = localStorage.getItem("theme");
@@ -14,6 +18,16 @@
     root.dataset.theme = resolvedTheme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? "#1a1a1a" : "#ffffff");
     document.querySelector('meta[name="msapplication-TileColor"]')?.setAttribute("content", resolvedTheme === "dark" ? "#1a1a1a" : "#ffffff");
+
+    // Start downloading the active theme's Hero AVIF immediately during <head> parsing
+    const heroPreload = document.createElement("link");
+    heroPreload.rel = "preload";
+    heroPreload.as = "image";
+    heroPreload.type = "image/avif";
+    heroPreload.setAttribute("fetchpriority", "high");
+    heroPreload.imageSrcset = `${base}images/hero/blog-hero-${resolvedTheme}-768.avif 768w, ${base}images/hero/blog-hero-${resolvedTheme}-1280.avif 1280w, ${base}images/hero/blog-hero-${resolvedTheme}-1920.avif 1920w`;
+    heroPreload.imageSizes = "100vw";
+    document.head.appendChild(heroPreload);
   })();
 </script>
 <style is:global>

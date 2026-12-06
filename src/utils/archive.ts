@@ -1,5 +1,6 @@
 import { filterPostsByMajorRoute, getPublishedPosts, sortPostsByDateDesc, type MajorRoute, type PostEntry } from './posts';
 import { formatMomentListDate, getPublishedMoments, sortMomentsByDateDesc, type MomentEntry } from './moments';
+import { resolveOptimizedImage } from './image-manifest';
 
 export const ARCHIVE_PAGE_SIZE = 10;
 
@@ -15,11 +16,17 @@ export interface PostCardData {
   excerpt: string;
   tags: string[];
   thumbnail: string;
+  thumbnailAvif?: string;
+  thumbnailWebp?: string;
 }
 
 export interface MomentCardImage {
   src: string;
   alt: string;
+  avif?: string;
+  webp?: string;
+  width?: number;
+  height?: number;
 }
 
 export interface MomentCardData {
@@ -79,6 +86,7 @@ export function getMomentImageAlt(alt: string | undefined): string {
 }
 
 export function toPostCardData(post: PostEntry, base: string): PostCardData {
+  const thumb = post.data.thumbnail ? resolveOptimizedImage(post.data.thumbnail, base, { thumb: true }) : null;
   return {
     kind: 'post',
     id: post.id,
@@ -88,21 +96,30 @@ export function toPostCardData(post: PostEntry, base: string): PostCardData {
     wordCount: post.data.wordCount,
     excerpt: post.data.excerpt,
     tags: post.data.tags,
-    thumbnail: post.data.thumbnail ?? '',
+    thumbnail: thumb?.src ?? '',
+    thumbnailAvif: thumb?.avif,
+    thumbnailWebp: thumb?.webp,
   };
 }
 
-export function toMomentCardData(moment: MomentEntry): MomentCardData {
+export function toMomentCardData(moment: MomentEntry, base = '/'): MomentCardData {
   return {
     kind: 'moment',
     id: moment.id,
     text: moment.data.text.trim(),
     listDate: moment.data.listDate?.trim() || formatMomentListDate(moment.data.date),
     tags: moment.data.tags ?? [],
-    images: (moment.data.images ?? []).map((image) => ({
-      src: image.src,
-      alt: getMomentImageAlt(image.alt),
-    })),
+    images: (moment.data.images ?? []).map((image) => {
+      const resolved = resolveOptimizedImage(image.src, base);
+      return {
+        src: resolved.src,
+        alt: getMomentImageAlt(image.alt),
+        avif: resolved.avif,
+        webp: resolved.webp,
+        width: resolved.width,
+        height: resolved.height,
+      };
+    }),
   };
 }
 
@@ -116,7 +133,7 @@ export async function getArchiveData(route: ArchiveRoute, base: string): Promise
   const allPosts = sortPostsByDateDesc(await getPublishedPosts());
   const allMoments = sortMomentsByDateDesc(await getPublishedMoments());
   const postCards = allPosts.map((post) => toPostCardData(post, base));
-  const momentCards = allMoments.map(toMomentCardData);
+  const momentCards = allMoments.map((moment) => toMomentCardData(moment, base));
 
   if (route === 'moments') {
     return { cards: momentCards, allPosts, allMoments };

@@ -25,6 +25,7 @@ Thumbs.db
 .vscode/
 .idea/
 .vercel
+.edgeone
 
 # Local debug browser profile (contains copied cookies, never commit)
 .chrome-debug/

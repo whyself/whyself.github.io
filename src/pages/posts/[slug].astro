@@ -1,16 +1,14 @@
 ---
 import { getCollection, render } from 'astro:content';
-import "katex/dist/katex.min.css";
-import CodeBlockEnhancer from '../../components/CodeBlockEnhancer.astro';
 import HeroBanner from '../../components/HeroBanner.astro';
 import Icon from '../../components/Icon.astro';
-import InitialViewportScript from '../../components/InitialViewportScript.astro';
 import PageHead from '../../components/PageHead.astro';
 import ScrollTopButton from '../../components/ScrollTopButton.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import TopActions from '../../components/TopActions.astro';
 import '../../styles/article-prose-base.css';
 import '../../styles/code-block.css';
+import { resolveOptimizedImage } from '../../utils/image-manifest';
 import { buildSearchItems, getPublishedPosts, sortPostsByDateDesc } from '../../utils/posts';
 
 export async function getStaticPaths() {
@@ -27,7 +25,9 @@ const currentPostIndex = allPosts.findIndex((entry) => entry.id === post.id);
 const previousPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
 const nextPost = currentPostIndex >= 0 && currentPostIndex < allPosts.length - 1 ? allPosts[currentPostIndex + 1] : null;
 const title = post.data.title;
-const authorAvatar = post.data.authorAvatar ?? `${base}images/profile-avatar.jpg`;
+const rawAuthorAvatar = post.data.authorAvatar ?? `${base}images/profile-avatar.jpg`;
+const authorAvatarImg = resolveOptimizedImage(rawAuthorAvatar, base, { thumb: true });
+const hasMath = /(?:\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$(?!\s)[^$\n]+?(?<!\s)\$)/.test(post.body ?? '');
 const headingTocItems = (headings ?? []).filter((h) => h.depth >= 1 && h.depth <= 6);
 const fallbackTocItems = (post.data.toc ?? []).map((item) => ({
   depth: item.depth ?? 2,
@@ -94,6 +94,7 @@ const articleJsonLd = {
   twitterCard="summary_large_image"
   articlePublishedTime={post.data.publishDate.toISOString()}
   jsonLd={articleJsonLd}
+  loadKatex={hasMath}
 />
 <style>
   .post-content-start {
@@ -458,8 +459,9 @@ const articleJsonLd = {
 </head>
 <body class="bg-surface text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
 <TopActions searchItems={searchPosts} />
+<HeroBanner alt="Hero Header Image" base={base} />
+<div id="spa-page-root" data-page-kind="post" data-viewport-skip-mobile="false">
 <main class="w-full mb-8">
-  <HeroBanner alt="Hero Header Image" base={base} />
   <div class="post-content-start max-w-screen-2xl mx-auto px-6 lg:px-12 relative z-10" data-content-start>
     <nav class="mb-12">
       <a class="inline-flex items-center gap-2.5 font-headline font-bold text-sm uppercase tracking-[0.12em] text-primary hover:opacity-60 transition-opacity" href={base}>
@@ -472,7 +474,11 @@ const articleJsonLd = {
         <header class="mb-10">
           <h1 class="font-headline text-[2rem] md:text-[2.4rem] font-bold tracking-tight text-primary leading-tight mb-4 break-words">{title}</h1>
           <div class="flex flex-wrap items-start gap-3 mb-5 max-w-full">
-            <img alt="Author" class="w-6 h-6 rounded-full object-cover" decoding="async" height="24" loading="lazy" src={authorAvatar} width="24"/>
+            <picture class="block w-6 h-6 shrink-0">
+              {authorAvatarImg.avif && <source srcset={authorAvatarImg.avif} type="image/avif" />}
+              {authorAvatarImg.webp && <source srcset={authorAvatarImg.webp} type="image/webp" />}
+              <img alt="Author" class="w-6 h-6 rounded-full object-cover" decoding="async" height="24" loading="eager" src={authorAvatarImg.src} width="24"/>
+            </picture>
             <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
               <span class="font-headline text-[11px] font-semibold tracking-wide text-primary break-words">Written by {post.data.author}</span>
               <span class="text-outline-variant">|</span>
@@ -538,185 +544,6 @@ const articleJsonLd = {
 </main>
 <ScrollTopButton />
 <SiteFooter />
-<script is:inline>
-  (() => {
-    const shareCopyButton = document.querySelector("[data-share-copy-link]");
-    const shareCopyIcon = document.querySelector("[data-share-copy-icon]");
-
-    const iconSvg = (name) => {
-      if (name === "content_copy") {
-        return '<svg aria-hidden="true" class="w-[14px] h-[14px]" fill="none" viewBox="0 0 24 24"><rect height="12" rx="1.8" stroke="currentColor" stroke-width="1.8" width="10.5" x="8.2" y="7.2"></rect><path d="M5.3 15.3H4.8a1.8 1.8 0 0 1-1.8-1.8V4.8A1.8 1.8 0 0 1 4.8 3h8.7a1.8 1.8 0 0 1 1.8 1.8v.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></svg>';
-      }
-      if (name === "check") {
-        return '<svg aria-hidden="true" class="w-[14px] h-[14px]" fill="none" viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>';
-      }
-      if (name === "error") {
-        return '<svg aria-hidden="true" class="w-[14px] h-[14px]" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 7.5v5.3M12 16h.01" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></svg>';
-      }
-      if (name === "link") {
-        return '<svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path d="m10 14 4-4M8.5 16.5l-1.6 1.6a3.3 3.3 0 1 1-4.7-4.7L5 10.6M15.5 7.5l1.6-1.6a3.3 3.3 0 1 1 4.7 4.7L19 13.4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>';
-      }
-      return "";
-    };
-
-    const enhanceImageTransition = (img) => {
-      if (!(img instanceof HTMLImageElement)) return;
-      const src = img.getAttribute("src") || "";
-      if (!src) return;
-
-      img.loading = "lazy";
-      img.decoding = "async";
-
-      const onLoaded = () => {
-        const naturalW = img.naturalWidth || 0;
-        const naturalH = img.naturalHeight || 0;
-        if (naturalW > 0 && naturalH > 0) {
-          if (!img.getAttribute("width")) img.setAttribute("width", String(naturalW));
-          if (!img.getAttribute("height")) img.setAttribute("height", String(naturalH));
-        }
-      };
-
-      if (img.complete && img.naturalWidth > 0) {
-        onLoaded();
-      } else {
-        img.addEventListener("load", onLoaded, { once: true });
-      }
-    };
-
-    const enhanceArticleImages = () => {
-      const articleImages = Array.from(document.querySelectorAll(".article-body img"));
-      articleImages.forEach((node) => {
-        enhanceImageTransition(node);
-        node.setAttribute("data-previewable", "true");
-      });
-    };
-    enhanceArticleImages();
-
-    const lightbox = document.createElement("div");
-    lightbox.className = "image-lightbox";
-    lightbox.setAttribute("aria-hidden", "true");
-    const lightboxStage = document.createElement("div");
-    lightboxStage.className = "image-lightbox__stage";
-    const lightboxImage = document.createElement("img");
-    lightboxImage.className = "image-lightbox__image";
-    lightboxImage.alt = "";
-    lightboxStage.appendChild(lightboxImage);
-    lightbox.appendChild(lightboxStage);
-    document.body.appendChild(lightbox);
-
-    const openImagePreview = (img) => {
-      if (!(img instanceof HTMLImageElement)) return;
-      const src = img.currentSrc || img.src;
-      if (!src) return;
-      lightboxImage.src = src;
-      lightboxImage.alt = img.alt || "";
-      lightbox.classList.add("is-open");
-      lightbox.setAttribute("aria-hidden", "false");
-    };
-
-    const closeImagePreview = () => {
-      lightbox.classList.remove("is-open");
-      lightbox.setAttribute("aria-hidden", "true");
-      lightboxImage.removeAttribute("src");
-      lightboxImage.alt = "";
-    };
-
-    document.addEventListener("click", (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const candidate =
-        target instanceof HTMLImageElement ? target : target.closest("img");
-      if (!(candidate instanceof HTMLImageElement)) return;
-      if (candidate.getAttribute("data-previewable") !== "true") return;
-      if (!candidate.closest(".article-body")) return;
-      openImagePreview(candidate);
-    });
-
-    lightbox.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
-      if (event.target === lightboxImage || lightboxImage.contains(event.target)) return;
-      closeImagePreview();
-    });
-
-    shareCopyButton?.addEventListener("click", async () => {
-      const currentUrl = window.location.href;
-
-      const setIcon = (nextIcon) => {
-        if (shareCopyIcon) shareCopyIcon.innerHTML = iconSvg(nextIcon);
-      };
-
-      const resetIconLater = () => {
-        window.setTimeout(() => setIcon("link"), 1200);
-      };
-
-      try {
-        if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
-        await navigator.clipboard.writeText(currentUrl);
-        setIcon("check");
-        resetIconLater();
-      } catch {
-        setIcon("error");
-        resetIconLater();
-      }
-    });
-
-    const tocLinks = Array.from(document.querySelectorAll("[data-toc-link]"));
-    if (tocLinks.length > 0) {
-      const tocMap = new Map();
-      tocLinks.forEach((link) => {
-        const slug = link.getAttribute("data-toc-slug");
-        if (!slug) return;
-        const target = document.getElementById(slug);
-        if (!target) return;
-        tocMap.set(target, link);
-      });
-
-      const setActiveTocLink = (activeLink) => {
-        tocLinks.forEach((link) => {
-          const isActive = link === activeLink;
-          link.classList.toggle("text-primary", isActive);
-          link.classList.toggle("border-primary", isActive);
-          link.classList.toggle("font-semibold", isActive);
-          link.classList.toggle("text-on-surface-variant", !isActive);
-          link.classList.toggle("border-transparent", !isActive);
-        });
-      };
-
-      const headingEntries = Array.from(tocMap.keys());
-
-      const pickActiveHeadingByVisibility = () => {
-        const current =
-          headingEntries.find((heading) => heading.getBoundingClientRect().bottom > 0) ??
-          headingEntries[headingEntries.length - 1] ??
-          null;
-        setActiveTocLink(current ? tocMap.get(current) : null);
-      };
-
-      pickActiveHeadingByVisibility();
-
-      const observer = new IntersectionObserver(
-        () => {
-          pickActiveHeadingByVisibility();
-        },
-        {
-          root: null,
-          rootMargin: "0px",
-          threshold: [0, 0.01, 1],
-        },
-      );
-
-      headingEntries.forEach((heading) => observer.observe(heading));
-      window.addEventListener("scroll", pickActiveHeadingByVisibility, { passive: true });
-      window.addEventListener("resize", pickActiveHeadingByVisibility);
-
-      window.addEventListener("hashchange", () => {
-        window.requestAnimationFrame(pickActiveHeadingByVisibility);
-      });
-    }
-
-  })();
-</script>
-<CodeBlockEnhancer />
-<InitialViewportScript />
+</div>
 </body></html>
 

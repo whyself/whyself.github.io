@@ -31,15 +31,19 @@ const tagData = card.tags.join('||');
           <p class="serif-text text-on-surface-variant text-lg leading-relaxed max-w-2xl">{card.excerpt}</p>
         </div>
         <div class="w-full md:w-48 lg:w-full xl:w-48 h-48 bg-surface-container shrink-0 order-1 md:order-2 lg:order-1 xl:order-2 overflow-hidden">
-          <img
-            alt={card.title}
-            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            decoding="async"
-            height="192"
-            loading="lazy"
-            src={card.thumbnail}
-            width="192"
-          />
+          <picture class="block w-full h-full">
+            {card.thumbnailAvif && <source srcset={card.thumbnailAvif} type="image/avif" />}
+            {card.thumbnailWebp && <source srcset={card.thumbnailWebp} type="image/webp" />}
+            <img
+              alt={card.title}
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              decoding="async"
+              height="192"
+              loading="lazy"
+              src={card.thumbnail}
+              width="192"
+            />
+          </picture>
         </div>
       </div>
       {card.tags.length > 0 && (

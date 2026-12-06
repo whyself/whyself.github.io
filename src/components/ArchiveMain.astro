@@ -1,7 +1,6 @@
 ---
 import HeroBanner from './HeroBanner.astro';
 import Icon from './Icon.astro';
-import InitialViewportScript from './InitialViewportScript.astro';
 import MomentCard from './MomentCard.astro';
 import PostCard from './PostCard.astro';
 import ProfileSidebar from './ProfileSidebar.astro';
@@ -48,11 +47,28 @@ const resolveHref = (href: string) => {
   if (href.startsWith('/')) return `${base}${href.slice(1)}`;
   return href;
 };
+
+// SSR-render initial category tag filters (zero CLS and drops 8KB inline JSON bloat)
+const initialTagMap = new Map<string, string>();
+for (const card of cards) {
+  for (const tag of card.tags || []) {
+    const key = String(tag || '').trim().toLowerCase();
+    if (key && !initialTagMap.has(key)) {
+      initialTagMap.set(key, String(tag).trim());
+    }
+  }
+}
+const initialTags = Array.from(initialTagMap.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+const tagSelectedClass =
+  'whitespace-nowrap px-5 py-2.5 bg-primary text-on-primary text-[10px] font-bold uppercase tracking-[0.15em] rounded-full shadow-sm';
+const tagUnselectedClass =
+  'whitespace-nowrap px-5 py-2.5 border border-surface-container-highest text-on-surface-variant hover:border-primary hover:text-primary transition-all text-[10px] font-bold uppercase tracking-[0.15em] rounded-full';
 ---
 
 <body class="bg-surface text-on-surface selection:bg-primary-container selection:text-white">
 <TopActions searchItems={searchItems} />
 <HeroBanner base={base} title="Blog" profileOverlay />
+<div id="spa-page-root" data-page-kind="archive" data-viewport-skip-mobile="true">
 <main class="relative max-w-screen-2xl mx-auto flex flex-col lg:flex-row min-h-screen lg:py-12" data-content-start>
 <ProfileSidebar active="home" />
 <section class="min-w-0 flex-1 lg:-ml-16 lg:pl-0 lg:pr-0 py-4 md:py-12 lg:py-0">
@@ -97,7 +113,7 @@ const resolveHref = (href: string) => {
     </p>
   </div>
 ) : (
-  <div class="space-y-16" id="post-list-top" data-initial-items={encodeURIComponent(JSON.stringify(cards))}>
+  <div class="space-y-16" id="post-list-top">
     {cards.map((card) => (
       card.kind === 'moment' ? <MomentCard card={card} /> : <PostCard card={card} />
     ))}
@@ -118,7 +134,14 @@ const resolveHref = (href: string) => {
 </section>
 <aside class="w-full lg:w-[24rem] xl:w-[26rem] p-6 lg:ml-8 lg:pl-6 lg:pr-4 lg:pt-10 lg:pb-8 lg:sticky lg:top-11 lg:h-fit">
 <h4 class="font-headline font-black uppercase text-[10px] tracking-[0.3em] mb-8 text-on-surface">Categories</h4>
-<div class="flex flex-wrap gap-3" id="tag-filters"></div>
+<div class="flex flex-wrap gap-3" id="tag-filters">
+{cards.length > 0 && (
+  <button class={tagSelectedClass} data-tag-filter="all" type="button">All</button>
+)}
+{initialTags.map(([key, label]) => (
+  <button class={tagUnselectedClass} data-tag-filter={key} type="button">{label}</button>
+))}
+</div>
 <div class="mt-16">
 <h4 class="font-headline font-black uppercase text-[10px] tracking-[0.3em] mb-8 text-on-surface">Recent Picks</h4>
 <ul class="space-y-6 font-body italic text-lg text-on-surface-variant">
@@ -144,277 +167,5 @@ const resolveHref = (href: string) => {
 </main>
 <SiteFooter />
 <ScrollTopButton />
-<script is:inline>
-  (() => {
-    const cardsRoot = document.getElementById("post-list-top");
-    const tagContainer = document.getElementById("tag-filters");
-    const paginationNav = document.querySelector("[data-pagination-nav]");
-    if (!cardsRoot || !tagContainer || !paginationNav) return;
-
-    const initialItems = (() => {
-      try {
-        const payload = cardsRoot.getAttribute("data-initial-items") || "%5B%5D";
-        const parsed = JSON.parse(decodeURIComponent(payload));
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    })();
-    if (!initialItems.length) return;
-
-    const pageNumbersRoot = paginationNav.parentElement?.querySelector("[data-page-number-list]");
-    const prevLink = paginationNav.querySelector("[data-page-prev]");
-    const nextLink = paginationNav.querySelector("[data-page-next]");
-    if (!(prevLink instanceof HTMLAnchorElement) || !(nextLink instanceof HTMLAnchorElement) || !(pageNumbersRoot instanceof HTMLElement)) return;
-
-    const tagSelectedClass = "whitespace-nowrap px-5 py-2.5 bg-primary text-on-primary text-[10px] font-bold uppercase tracking-[0.15em] rounded-full shadow-sm";
-    const tagUnselectedClass = "whitespace-nowrap px-5 py-2.5 border border-surface-container-highest text-on-surface-variant hover:border-primary hover:text-primary transition-all text-[10px] font-bold uppercase tracking-[0.15em] rounded-full";
-    const routeRoot = paginationNav.getAttribute("data-route-root") || "/";
-    const archiveDataUrl = paginationNav.getAttribute("data-archive-data-url") || "";
-    const pageSize = Number(paginationNav.getAttribute("data-page-size") || "10");
-    const initialPage = Number(paginationNav.getAttribute("data-initial-page") || "1");
-    const initialTotalPages = Number(paginationNav.getAttribute("data-total-pages") || "1");
-    const state = { tag: "all", page: Math.max(1, initialPage), loaded: false, items: initialItems };
-    const pageHref = (page) => (page <= 1 ? routeRoot : `${routeRoot}page/${page}/`);
-
-    const escapeHtml = (value) =>
-      String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-
-    const renderPostCardHtml = (item) => {
-      const tags = item.tags || [];
-      const tagsMarkup = tags
-        .map((tag) => `<span class="whitespace-nowrap shrink-0 px-4 py-1.5 border border-surface-container-highest text-[9px] font-bold uppercase tracking-widest rounded-full text-on-surface-variant">${escapeHtml(tag)}</span>`)
-        .join("");
-      const tagsRow = tags.length ? `<div class="flex flex-wrap items-center gap-2 pt-1">${tagsMarkup}</div>` : "";
-      const title = escapeHtml(item.title || "");
-      const detailHref = escapeHtml(item.href || "#");
-      const excerpt = escapeHtml(item.excerpt || "");
-      const listDate = escapeHtml(item.listDate || "");
-      const wordCount = escapeHtml(item.wordCount || "");
-      const tagData = escapeHtml(tags.join("||"));
-      const thumbnail = escapeHtml(item.thumbnail || "");
-
-      const metaMarkup = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span class="font-label text-[10px] uppercase tracking-[0.2em] text-outline">${listDate}</span>
-            <span class="w-1 h-1 bg-outline-variant rounded-full"></span>
-            <span class="font-label text-[10px] uppercase tracking-[0.2em] text-outline">${wordCount}</span>
-          </div>`;
-
-      if (thumbnail) {
-        return `<article class="group cursor-pointer" data-post-card="" data-tags="${tagData}">
-      <div class="space-y-4">
-        <div class="flex flex-col md:flex-row lg:flex-col xl:flex-row md:items-start lg:items-stretch xl:items-start gap-6 xl:gap-8">
-          <div class="min-w-0 flex-1 space-y-4 order-2 md:order-1 lg:order-2 xl:order-1">
-            ${metaMarkup}
-            <h3 class="font-headline font-bold text-2xl md:text-3xl tracking-tight text-on-surface group-hover:underline underline-offset-8 transition-all">
-              <a href="${detailHref}" class="hover:opacity-80 transition-opacity">${title}</a>
-            </h3>
-            <p class="serif-text text-on-surface-variant text-lg leading-relaxed max-w-2xl">${excerpt}</p>
-          </div>
-          <div class="w-full md:w-48 lg:w-full xl:w-48 h-48 bg-surface-container shrink-0 order-1 md:order-2 lg:order-1 xl:order-2 overflow-hidden">
-            <img alt="${title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" decoding="async" height="192" loading="lazy" src="${thumbnail}" width="192"/>
-          </div>
-        </div>
-        ${tagsRow}
-      </div>
-    </article>`;
-      }
-
-      return `<article class="group cursor-pointer" data-post-card="" data-tags="${tagData}">
-      <div class="space-y-4">
-        <div class="min-w-0 space-y-4">
-          ${metaMarkup}
-          <h3 class="font-headline font-bold text-2xl md:text-3xl tracking-tight text-on-surface group-hover:underline underline-offset-8 transition-all">
-            <a href="${detailHref}">${title}</a>
-          </h3>
-          <p class="serif-text text-on-surface-variant text-lg leading-relaxed max-w-2xl">${excerpt}</p>
-        </div>
-        ${tagsRow}
-      </div>
-    </article>`;
-    };
-
-    const renderMomentImages = (images) => {
-      if (!images.length) return "";
-      const count = images.length;
-      const gridClass = count === 1 ? "grid-cols-1" : count === 2 || count === 4 ? "grid-cols-2" : "grid-cols-3";
-      const aspectClass = count === 1 ? "aspect-[16/10]" : count === 2 || count === 4 ? "aspect-[4/3]" : "aspect-square";
-      const imagesMarkup = images
-        .map(
-          (image) => `<figure class="relative overflow-hidden rounded-sm bg-surface-container ${aspectClass}">
-            <img alt="${escapeHtml(image.alt || "")}" class="w-full h-full object-cover" decoding="async" loading="lazy" src="${escapeHtml(image.src || "")}"/>
-          </figure>`,
-        )
-        .join("");
-      return `<div class="mt-6 grid max-w-3xl gap-2 ${gridClass}">${imagesMarkup}</div>`;
-    };
-
-    const renderMomentCardHtml = (item) => {
-      const tags = item.tags || [];
-      const tagsMarkup = tags
-        .map((tag) => `<span class="whitespace-nowrap shrink-0 px-4 py-1.5 border border-surface-container-highest text-[9px] font-bold uppercase tracking-widest rounded-full text-on-surface-variant">${escapeHtml(tag)}</span>`)
-        .join("");
-      const text = escapeHtml(item.text || "");
-      const listDate = escapeHtml(item.listDate || "");
-      const tagData = escapeHtml(tags.join("||"));
-      const textHtml = text
-        ? `<p class="serif-text mt-3 text-lg leading-relaxed text-on-surface-variant max-w-2xl whitespace-pre-line">${text}</p>`
-        : "";
-      const tagsHtml = tags.length ? `<div class="flex flex-wrap gap-2 pt-5">${tagsMarkup}</div>` : "";
-
-      return `<article class="group" data-moment-card="" data-tags="${tagData}" data-list-date="${listDate}">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span class="font-label text-[10px] uppercase tracking-[0.2em] text-outline">${listDate}</span>
-      </div>
-      ${textHtml}
-      ${renderMomentImages(item.images || [])}
-      ${tagsHtml}
-    </article>`;
-    };
-
-    const renderCardHtml = (item) => (item.kind === "moment" ? renderMomentCardHtml(item) : renderPostCardHtml(item));
-
-    const loadArchiveItems = async () => {
-      if (state.loaded) return state.items;
-      if (!archiveDataUrl) return state.items;
-      try {
-        const response = await fetch(archiveDataUrl, { credentials: "same-origin" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        if (!Array.isArray(payload)) throw new Error("Invalid payload");
-        state.items = payload;
-        state.loaded = true;
-      } catch {
-        state.items = initialItems;
-        state.loaded = true;
-      }
-      return state.items;
-    };
-
-    const normalizeTagKey = (tag) => String(tag || "").trim().toLowerCase();
-
-    const getWorkingItems = () => state.items;
-
-    const getFilteredItems = () =>
-      getWorkingItems().filter(
-        (item) =>
-          state.tag === "all" ||
-          (item.tags || []).some((tag) => normalizeTagKey(tag) === state.tag),
-      );
-
-    const getTotalPages = (filteredItems) => Math.max(1, Math.ceil(filteredItems.length / pageSize));
-
-    const updatePager = (totalPages) => {
-      const atFirst = state.page <= 1;
-      const atLast = state.page >= totalPages;
-      const setNavState = (el, disabled, page) => {
-        el.href = pageHref(page);
-        el.classList.toggle("opacity-40", disabled);
-        el.classList.toggle("cursor-not-allowed", disabled);
-        el.classList.toggle("pointer-events-none", disabled);
-      };
-
-      setNavState(prevLink, atFirst, atFirst ? 1 : state.page - 1);
-      setNavState(nextLink, atLast, atLast ? totalPages : state.page + 1);
-
-      pageNumbersRoot.innerHTML = "";
-      for (let page = 1; page <= totalPages; page += 1) {
-        if (page === state.page) {
-          const active = document.createElement("span");
-          active.className = "text-primary border-b border-primary";
-          active.textContent = String(page).padStart(2, "0");
-          pageNumbersRoot.appendChild(active);
-          continue;
-        }
-        const link = document.createElement("a");
-        link.className = "text-outline hover:text-primary transition-colors";
-        link.href = pageHref(page);
-        link.textContent = String(page).padStart(2, "0");
-        link.addEventListener("click", (event) => {
-          if (!state.loaded) return;
-          event.preventDefault();
-          state.page = page;
-          applyFilters();
-        });
-        pageNumbersRoot.appendChild(link);
-      }
-    };
-
-    const applyFilters = () => {
-      const filteredItems = getFilteredItems();
-      const totalPages = getTotalPages(filteredItems);
-      if (state.page > totalPages) state.page = totalPages;
-      if (state.page < 1) state.page = 1;
-
-      const start = (state.page - 1) * pageSize;
-      const end = start + pageSize;
-      const pageItems = filteredItems.slice(start, end);
-      cardsRoot.innerHTML = pageItems.map((item) => renderCardHtml(item)).join("");
-
-      renderTagButtons();
-      updatePager(totalPages);
-    };
-
-    const renderTagButtons = () => {
-      const tagMap = new Map();
-      getWorkingItems().forEach((item) =>
-        (item.tags || []).forEach((tag) => {
-          const key = normalizeTagKey(tag);
-          if (key && !tagMap.has(key)) {
-            tagMap.set(key, String(tag).trim());
-          }
-        }),
-      );
-      const tags = Array.from(tagMap.entries()).sort((a, b) => a[1].localeCompare(b[1]));
-      if (state.tag !== "all" && !tagMap.has(state.tag)) state.tag = "all";
-      tagContainer.innerHTML = "";
-
-      const buildTagButton = (label, value, active) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.tagFilter = value;
-        btn.className = active ? tagSelectedClass : tagUnselectedClass;
-        btn.textContent = label;
-        btn.addEventListener("click", async () => {
-          state.tag = value;
-          state.page = 1;
-          if (value !== "all") {
-            await loadArchiveItems();
-          }
-          applyFilters();
-        });
-        return btn;
-      };
-
-      tagContainer.appendChild(buildTagButton("All", "all", state.tag === "all"));
-      tags.forEach(([key, label]) => tagContainer.appendChild(buildTagButton(label, key, state.tag === key)));
-    };
-
-    prevLink.addEventListener("click", (event) => {
-      if (!state.loaded) return;
-      event.preventDefault();
-      if (state.page <= 1) return;
-      state.page -= 1;
-      applyFilters();
-    });
-
-    nextLink.addEventListener("click", (event) => {
-      if (!state.loaded) return;
-      event.preventDefault();
-      const totalPages = getTotalPages(getFilteredItems());
-      if (state.page >= totalPages) return;
-      state.page += 1;
-      applyFilters();
-    });
-
-    renderTagButtons();
-    updatePager(Math.max(1, initialTotalPages));
-  })();
-</script>
-<InitialViewportScript skipOnMobile />
+</div>
 </body>

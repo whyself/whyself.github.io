@@ -8,6 +8,8 @@
     "predev": "node scripts/word-count.mjs",
     "build": "astro build",
     "prebuild": "node scripts/word-count.mjs",
+    "postbuild": "node scripts/stamp-sw.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs",
     "preview": "astro preview",
     "check": "astro sync && tsc --noEmit",
     "words": "node scripts/word-count.mjs",

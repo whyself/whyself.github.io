@@ -23,13 +23,19 @@ const imageAspectClass =
     <div class={`mt-6 grid max-w-3xl gap-2 ${imageGridClass}`}>
       {card.images.map((image) => (
         <figure class={`relative overflow-hidden rounded-sm bg-surface-container ${imageAspectClass}`}>
-          <img
-            alt={image.alt}
-            class="w-full h-full object-cover"
-            decoding="async"
-            loading="lazy"
-            src={image.src}
-          />
+          <picture class="block w-full h-full">
+            {image.avif && <source srcset={image.avif} type="image/avif" />}
+            {image.webp && <source srcset={image.webp} type="image/webp" />}
+            <img
+              alt={image.alt}
+              class="w-full h-full object-cover"
+              decoding="async"
+              height={image.height}
+              loading="lazy"
+              src={image.src}
+              width={image.width}
+            />
+          </picture>
         </figure>
       ))}
     </div>

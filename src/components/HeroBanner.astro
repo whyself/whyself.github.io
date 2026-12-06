@@ -20,7 +20,7 @@ const lightLqip = "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAABQBgCdASooAB
 const darkLqip = "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBgCdASooABcAPvVgqU6qpSOiMBqqqVAeiWIAp0d2xeALvfhKVM2cbuGHJPQ8NdiEQdEWKJuZQebpgAD3H9AGMKwVMcjgJqJOpHBmsPDXHjBLvGXx7LwOjb8pjDSkduUtFgtlrCMEQAhQI/wJ0Strse3+iNwElO/meMC5QAqJ9uu7/8bqlyj0YxOt1CBfA5v2eCwAAAA=";
 ---
 
-<section class="w-full relative overflow-hidden bg-surface-dim" data-hero>
+<section class="w-full relative overflow-hidden bg-surface-dim" data-hero data-hero-overlay={profileOverlay ? "true" : "false"} data-hero-title={title}>
   <div class="hero-layer hero-layer--light relative w-full" data-hero-layer="light">
     <div
       class="absolute inset-0 bg-center bg-cover scale-105 blur-xl transition-opacity duration-500"
@@ -100,19 +100,16 @@ const darkLqip = "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBgCdASooABc
   </div>
 
   <div class="absolute inset-0 z-[1] bg-zinc-950/10 pointer-events-none"></div>
-  {profileOverlay && (
-    <div class="hero-profile-wash pointer-events-none absolute inset-0 z-[2] lg:hidden" aria-hidden="true"></div>
-  )}
+  <div class:list={["hero-profile-wash pointer-events-none absolute inset-0 z-[2] lg:hidden", !profileOverlay && "hidden"]} data-hero-profile-wash aria-hidden="true"></div>
   <div class="hero-fade absolute inset-x-0 bottom-0 z-[3] h-28 md:h-44 pointer-events-none"></div>
   <div class="absolute bottom-0 left-0 z-[4] w-full p-8 md:p-12">
-    {title && (
-      <h1
-        class="font-load-hidden text-5xl md:text-8xl font-semibold text-on-surface leading-none"
-        style="font-family: 'Segoe Script', cursive;"
-      >
-        {title}
-      </h1>
-    )}
+    <h1
+      class:list={["font-load-hidden text-5xl md:text-8xl font-semibold text-on-surface leading-none", !title && "hidden"]}
+      data-hero-heading
+      style="font-family: 'Segoe Script', cursive;"
+    >
+      {title}
+    </h1>
   </div>
 </section>
 
@@ -186,81 +183,38 @@ const darkLqip = "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBgCdASooABc
   (() => {
     const heroRoot = document.querySelector("[data-hero]");
     if (!heroRoot) return;
-
-    const layers = {
-      light: heroRoot.querySelector('[data-hero-layer="light"]'),
-      dark: heroRoot.querySelector('[data-hero-layer="dark"]'),
-    };
-
-    const activated = { light: false, dark: false };
-
-    const revealLayer = (layer) => {
-      const img = layer?.querySelector("img");
-      const lqip = layer?.querySelector("[data-hero-lqip]");
-      if (img) {
-        img.classList.remove("opacity-0");
-        img.classList.add("opacity-100");
+    const theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    const layer = heroRoot.querySelector(`[data-hero-layer="${theme}"]`);
+    if (!layer) return;
+    const img = layer.querySelector("img");
+    if (!img || img.dataset.heroActivated === "true") return;
+    img.dataset.heroActivated = "true";
+    const lqip = layer.querySelector("[data-hero-lqip]");
+    const reveal = (immediate) => {
+      if (immediate) {
+        img.classList.add("transition-none");
+        if (lqip) lqip.classList.add("transition-none");
       }
+      img.classList.remove("opacity-0");
+      img.classList.add("opacity-100");
       if (lqip) {
         lqip.classList.remove("opacity-100");
         lqip.classList.add("opacity-0");
       }
+      if (immediate) {
+        window.requestAnimationFrame(() => img.classList.remove("transition-none"));
+      }
     };
-
-    const activateLayer = (theme) => {
-      if (activated[theme]) return;
-      const layer = layers[theme];
-      if (!layer) return;
-      activated[theme] = true;
-
-      const sources = Array.from(layer.querySelectorAll("source"));
-      const img = layer.querySelector("img");
-      if (!img) return;
-
-      const markReady = () => {
-        if (img.currentSrc && !img.currentSrc.startsWith("data:image/gif")) {
-          revealLayer(layer);
-        } else if (img.naturalWidth > 1) {
-          revealLayer(layer);
-        }
-      };
-
-      img.addEventListener("load", markReady);
-      sources.forEach((source) => {
-        if (source.dataset.srcset) source.srcset = source.dataset.srcset;
-      });
-      if (img.dataset.src) img.src = img.dataset.src;
-
-      if (img.complete) markReady();
+    const markReady = (immediate) => {
+      if ((img.currentSrc && !img.currentSrc.startsWith("data:image/gif")) || img.naturalWidth > 1) {
+        reveal(immediate);
+      }
     };
-
-    const getTheme = () => (document.documentElement.classList.contains("dark") ? "dark" : "light");
-
-    const initialTheme = getTheme();
-    const alternateTheme = initialTheme === "dark" ? "light" : "dark";
-    let preloadTriggered = false;
-
-    const triggerAlternatePreload = () => {
-      if (preloadTriggered) return;
-      preloadTriggered = true;
-      activateLayer(alternateTheme);
-    };
-
-    const initialLayer = layers[initialTheme];
-    const initialImg = initialLayer?.querySelector("img");
-    if (initialImg) {
-      initialImg.addEventListener("load", () => {
-        if (initialImg.currentSrc && !initialImg.currentSrc.startsWith("data:image/gif")) {
-          triggerAlternatePreload();
-        }
-      });
-    }
-
-    activateLayer(initialTheme);
-    window.setTimeout(triggerAlternatePreload, 500);
-
-    document.addEventListener("themechange", () => {
-      activateLayer(getTheme());
+    img.addEventListener("load", () => markReady(false), { once: true });
+    layer.querySelectorAll("source").forEach((s) => {
+      if (s.dataset.srcset) s.srcset = s.dataset.srcset;
     });
+    if (img.dataset.src) img.src = img.dataset.src;
+    if (img.complete) markReady(true);
   })();
 </script>

@@ -1,0 +1,328 @@
+{
+  "/images/links/dia.jpg": {
+    "width": 192,
+    "height": 192,
+    "webp": "/images/links/dia.webp",
+    "avif": "/images/links/dia.avif"
+  },
+  "/images/moments/twelve-monkeys/twelve-monkeys-01.webp": {
+    "width": 1600,
+    "height": 739,
+    "avif": "/images/moments/twelve-monkeys/twelve-monkeys-01.avif"
+  },
+  "/images/moments/twentieth-birthday/01.jpg": {
+    "width": 2736,
+    "height": 1264,
+    "webp": "/images/moments/twentieth-birthday/01.webp",
+    "avif": "/images/moments/twentieth-birthday/01.avif"
+  },
+  "/images/moments/twentieth-birthday/02.jpg": {
+    "width": 2736,
+    "height": 1264,
+    "webp": "/images/moments/twentieth-birthday/02.webp"
+  },
+  "/images/moments/whisper-of-the-heart/whisper-of-the-heart-01.webp": {
+    "width": 1600,
+    "height": 739
+  },
+  "/images/moments/whisper-of-the-heart/whisper-of-the-heart-02.webp": {
+    "width": 1600,
+    "height": 739,
+    "avif": "/images/moments/whisper-of-the-heart/whisper-of-the-heart-02.avif"
+  },
+  "/images/moments/whisper-of-the-heart/whisper-of-the-heart-03.webp": {
+    "width": 1600,
+    "height": 739,
+    "avif": "/images/moments/whisper-of-the-heart/whisper-of-the-heart-03.avif"
+  },
+  "/images/posts/agent-memory/agent-memory-01.png": {
+    "width": 1507,
+    "height": 889,
+    "webp": "/images/posts/agent-memory/agent-memory-01.webp",
+    "avif": "/images/posts/agent-memory/agent-memory-01.avif"
+  },
+  "/images/posts/amadeus-personal-agent/amadeus-agentloop-hooks.png": {
+    "width": 960,
+    "height": 352,
+    "webp": "/images/posts/amadeus-personal-agent/amadeus-agentloop-hooks.webp",
+    "avif": "/images/posts/amadeus-personal-agent/amadeus-agentloop-hooks.avif"
+  },
+  "/images/posts/amadeus-personal-agent/amadeus-sessionhost-modules.png": {
+    "width": 880,
+    "height": 536,
+    "webp": "/images/posts/amadeus-personal-agent/amadeus-sessionhost-modules.webp",
+    "avif": "/images/posts/amadeus-personal-agent/amadeus-sessionhost-modules.avif"
+  },
+  "/images/posts/amadeus-personal-agent/amadeus-sessionhost-overview.png": {
+    "width": 940,
+    "height": 494,
+    "webp": "/images/posts/amadeus-personal-agent/amadeus-sessionhost-overview.webp",
+    "avif": "/images/posts/amadeus-personal-agent/amadeus-sessionhost-overview.avif"
+  },
+  "/images/posts/blog-building/blog-building-01.png": {
+    "width": 392,
+    "height": 1068,
+    "webp": "/images/posts/blog-building/blog-building-01.webp",
+    "avif": "/images/posts/blog-building/blog-building-01.avif"
+  },
+  "/images/posts/blog-building/blog-building-02.png": {
+    "width": 621,
+    "height": 951,
+    "webp": "/images/posts/blog-building/blog-building-02.webp",
+    "avif": "/images/posts/blog-building/blog-building-02.avif"
+  },
+  "/images/posts/blog-building/blog-building-03.png": {
+    "width": 2092,
+    "height": 274,
+    "webp": "/images/posts/blog-building/blog-building-03.webp",
+    "avif": "/images/posts/blog-building/blog-building-03.avif"
+  },
+  "/images/posts/blog-building/blog-building-04.png": {
+    "width": 922,
+    "height": 833,
+    "webp": "/images/posts/blog-building/blog-building-04.webp",
+    "avif": "/images/posts/blog-building/blog-building-04.avif"
+  },
+  "/images/posts/blog-building/blog-building-05.png": {
+    "width": 924,
+    "height": 829,
+    "webp": "/images/posts/blog-building/blog-building-05.webp",
+    "avif": "/images/posts/blog-building/blog-building-05.avif"
+  },
+  "/images/posts/blog-building/blog-building-06.png": {
+    "width": 2527,
+    "height": 1378,
+    "webp": "/images/posts/blog-building/blog-building-06.webp",
+    "avif": "/images/posts/blog-building/blog-building-06.avif",
+    "thumbWebp": "/images/posts/blog-building/blog-building-06-thumb.webp",
+    "thumbAvif": "/images/posts/blog-building/blog-building-06-thumb.avif"
+  },
+  "/images/posts/cangjie-environment/extension.png": {
+    "width": 442,
+    "height": 124,
+    "webp": "/images/posts/cangjie-environment/extension.webp"
+  },
+  "/images/posts/full-duplex-model/full-duplex-model-01.png": {
+    "width": 1560,
+    "height": 2270,
+    "webp": "/images/posts/full-duplex-model/full-duplex-model-01.webp",
+    "avif": "/images/posts/full-duplex-model/full-duplex-model-01.avif"
+  },
+  "/images/posts/full-duplex-model/full-duplex-model-02.png": {
+    "width": 1560,
+    "height": 2270,
+    "webp": "/images/posts/full-duplex-model/full-duplex-model-02.webp",
+    "avif": "/images/posts/full-duplex-model/full-duplex-model-02.avif"
+  },
+  "/images/posts/full-duplex-model/full-duplex-model-03.png": {
+    "width": 1515,
+    "height": 486,
+    "webp": "/images/posts/full-duplex-model/full-duplex-model-03.webp",
+    "avif": "/images/posts/full-duplex-model/full-duplex-model-03.avif"
+  },
+  "/images/posts/full-duplex-model/ttds-preview.jpg": {
+    "width": 1280,
+    "height": 720,
+    "webp": "/images/posts/full-duplex-model/ttds-preview.webp",
+    "avif": "/images/posts/full-duplex-model/ttds-preview.avif",
+    "thumbWebp": "/images/posts/full-duplex-model/ttds-preview-thumb.webp",
+    "thumbAvif": "/images/posts/full-duplex-model/ttds-preview-thumb.avif"
+  },
+  "/images/posts/gifted/gifted-01.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-01.webp",
+    "avif": "/images/posts/gifted/gifted-01.avif"
+  },
+  "/images/posts/gifted/gifted-02.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-02.webp",
+    "avif": "/images/posts/gifted/gifted-02.avif"
+  },
+  "/images/posts/gifted/gifted-03.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-03.webp",
+    "avif": "/images/posts/gifted/gifted-03.avif"
+  },
+  "/images/posts/gifted/gifted-04.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-04.webp",
+    "avif": "/images/posts/gifted/gifted-04.avif"
+  },
+  "/images/posts/gifted/gifted-05.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-05.webp",
+    "avif": "/images/posts/gifted/gifted-05.avif"
+  },
+  "/images/posts/gifted/gifted-06.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-06.webp",
+    "avif": "/images/posts/gifted/gifted-06.avif"
+  },
+  "/images/posts/gifted/gifted-07.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-07.webp",
+    "avif": "/images/posts/gifted/gifted-07.avif"
+  },
+  "/images/posts/gifted/gifted-08.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-08.webp",
+    "avif": "/images/posts/gifted/gifted-08.avif"
+  },
+  "/images/posts/gifted/gifted-09.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-09.webp",
+    "avif": "/images/posts/gifted/gifted-09.avif"
+  },
+  "/images/posts/gifted/gifted-10.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-10.webp",
+    "avif": "/images/posts/gifted/gifted-10.avif"
+  },
+  "/images/posts/gifted/gifted-11.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-11.webp",
+    "avif": "/images/posts/gifted/gifted-11.avif"
+  },
+  "/images/posts/gifted/gifted-12.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-12.webp",
+    "avif": "/images/posts/gifted/gifted-12.avif"
+  },
+  "/images/posts/gifted/gifted-13.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-13.webp",
+    "avif": "/images/posts/gifted/gifted-13.avif"
+  },
+  "/images/posts/gifted/gifted-14.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-14.webp",
+    "avif": "/images/posts/gifted/gifted-14.avif"
+  },
+  "/images/posts/gifted/gifted-15.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-15.webp",
+    "avif": "/images/posts/gifted/gifted-15.avif"
+  },
+  "/images/posts/gifted/gifted-16.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-16.webp",
+    "avif": "/images/posts/gifted/gifted-16.avif"
+  },
+  "/images/posts/gifted/gifted-17.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-17.webp",
+    "avif": "/images/posts/gifted/gifted-17.avif"
+  },
+  "/images/posts/gifted/gifted-18.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-18.webp",
+    "avif": "/images/posts/gifted/gifted-18.avif"
+  },
+  "/images/posts/gifted/gifted-19.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-19.webp",
+    "avif": "/images/posts/gifted/gifted-19.avif"
+  },
+  "/images/posts/gifted/gifted-20.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-20.webp",
+    "avif": "/images/posts/gifted/gifted-20.avif"
+  },
+  "/images/posts/gifted/gifted-21.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-21.webp",
+    "avif": "/images/posts/gifted/gifted-21.avif"
+  },
+  "/images/posts/gifted/gifted-22.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-22.webp",
+    "avif": "/images/posts/gifted/gifted-22.avif"
+  },
+  "/images/posts/gifted/gifted-23.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-23.webp",
+    "avif": "/images/posts/gifted/gifted-23.avif"
+  },
+  "/images/posts/gifted/gifted-24.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-24.webp",
+    "avif": "/images/posts/gifted/gifted-24.avif"
+  },
+  "/images/posts/gifted/gifted-25.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-25.webp",
+    "avif": "/images/posts/gifted/gifted-25.avif"
+  },
+  "/images/posts/gifted/gifted-26.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-26.webp",
+    "avif": "/images/posts/gifted/gifted-26.avif"
+  },
+  "/images/posts/gifted/gifted-27.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-27.webp",
+    "avif": "/images/posts/gifted/gifted-27.avif"
+  },
+  "/images/posts/gifted/gifted-28.png": {
+    "width": 2130,
+    "height": 987,
+    "webp": "/images/posts/gifted/gifted-28.webp",
+    "avif": "/images/posts/gifted/gifted-28.avif"
+  },
+  "/images/posts/gifted/gifted-thumbnail.png": {
+    "width": 784,
+    "height": 716,
+    "webp": "/images/posts/gifted/gifted-thumbnail.webp",
+    "avif": "/images/posts/gifted/gifted-thumbnail.avif",
+    "thumbWebp": "/images/posts/gifted/gifted-thumbnail-thumb.webp",
+    "thumbAvif": "/images/posts/gifted/gifted-thumbnail-thumb.avif"
+  },
+  "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-01.jpg": {
+    "width": 1248,
+    "height": 1015,
+    "webp": "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-01.webp",
+    "avif": "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-01.avif",
+    "thumbWebp": "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-01-thumb.webp",
+    "thumbAvif": "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-01-thumb.avif"
+  },
+  "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-02.jpg": {
+    "width": 1325,
+    "height": 993,
+    "webp": "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-02.webp",
+    "avif": "/images/posts/xuanwu-lake-willow/xuanwu-lake-willow-02.avif"
+  },
+  "/images/profile-avatar.jpg": {
+    "width": 693,
+    "height": 693,
+    "avif": "/images/profile-avatar.avif",
+    "thumbWebp": "/images/profile-avatar-192.webp",
+    "thumbAvif": "/images/profile-avatar-192.avif"
+  }
+}

@@ -1,6 +1,9 @@
 ---
+import { resolveOptimizedImage } from '../utils/image-manifest';
+
 const { active = 'home' } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const avatarImg = resolveOptimizedImage('/images/profile-avatar.jpg', base, { thumb: true });
 
 // 友联（Links）入口已隐藏：页面、内容与类型定义全部保留，改回 true 即可恢复侧栏入口。
 const showLinksNav = false;
@@ -20,7 +23,11 @@ const navClass = (key: string) =>
 <aside class="pointer-events-none absolute right-0 top-[calc(-1*var(--mobile-hero-h))] z-10 h-[var(--mobile-hero-h)] w-full lg:pointer-events-auto lg:sticky lg:top-11 lg:right-auto lg:z-auto lg:flex lg:h-fit lg:w-80 lg:flex-col lg:items-stretch lg:space-y-12 lg:px-12 lg:pb-12 lg:pt-10 lg:text-left">
   <div class="pointer-events-auto absolute right-8 bottom-8 flex flex-col items-end space-y-2 md:bottom-12 lg:static lg:right-auto lg:bottom-auto lg:items-start lg:space-y-3">
     <div class="h-12 w-12 overflow-hidden rounded-sm bg-surface-container-highest shadow-[0_8px_24px_rgba(0,0,0,0.28)] ring-1 ring-white/60 lg:h-24 lg:w-24 lg:shadow-none lg:ring-0">
-      <img alt="whyself" class="h-full w-full object-cover" decoding="async" height="96" loading="lazy" src={`${base}images/profile-avatar.jpg`} width="96" />
+      <picture class="block h-full w-full">
+        {avatarImg.avif && <source srcset={avatarImg.avif} type="image/avif" />}
+        {avatarImg.webp && <source srcset={avatarImg.webp} type="image/webp" />}
+        <img alt="whyself" class="h-full w-full object-cover" decoding="async" height="96" loading="eager" src={avatarImg.src} width="96" />
+      </picture>
     </div>
     <div class="flex flex-col items-end lg:items-start">
       <h2 class="font-headline font-black uppercase text-sm tracking-widest text-on-surface">whyself</h2>
