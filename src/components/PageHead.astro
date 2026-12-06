@@ -13,6 +13,7 @@ interface Props {
   articlePublishedTime?: string;
   jsonLd?: unknown;
   loadKatex?: boolean;
+  loadNotoSerif?: boolean;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   articlePublishedTime,
   jsonLd,
   loadKatex = false,
+  loadNotoSerif = false,
 } = Astro.props as Props;
 
 const speculationRulesJson = JSON.stringify({
@@ -166,6 +168,7 @@ const siteJsonLdString = JSON.stringify(siteJsonLd);
     Promise.race([requiredFonts, fontTimeout]).then(showFontSensitiveText, showFontSensitiveText);
   })();
 </script>
+{loadNotoSerif && <link href={`${base}fonts/noto-serif-sc.css`} rel="stylesheet" />}
 {loadKatex && <link href={`${base}vendor/katex/katex.min.css`} rel="stylesheet" />}
 <ThemeConfig base={base} />
 <script is:inline type="speculationrules" set:html={speculationRulesJson}></script>
